@@ -25,6 +25,21 @@ jobs:
           submodules: true
           fetch-depth: 0
 
+      # sc_runner is pruned of headers, static libraries and -dev packages,
+      # so put back what the build needs:
+      # - python3-dev: Python headers for the pybind11 extension.
+      # - iverilog: vpi_user.h and libvpi.a for iverilog-vpi, which looks
+      #   for headers under /sc_tools/include/iverilog. They come from
+      #   Ubuntu's Icarus package; simulation still runs the image's Icarus.
+      - name: Install build headers
+        run: |
+          apt-get update
+          apt-get install -y python3-dev iverilog
+          if [ ! -e /sc_tools/include/iverilog ]; then
+            mkdir -p /sc_tools/include
+            ln -s /usr/include/iverilog /sc_tools/include/iverilog
+          fi
+
       - name: Install Switchboard Python package
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
