@@ -87,10 +87,15 @@ jobs:
     timeout-minutes: 5
 
     steps:
+      # clang-format is pinned through PyPI rather than apt, so the version
+      # does not depend on which Ubuntu release ubuntu-latest points to.
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
       - name: Install clang-format
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y clang-format-14
+        run: python3 -m pip install clang-format==14.0.6
 
       - name: Check out Git repository
         uses: actions/checkout@v7
@@ -112,4 +117,5 @@ jobs:
 
       - name: Lint with clang-format
         run: |
-          clang-format-14 --dry-run -Werror `cat files.txt`
+          clang-format --version
+          clang-format --dry-run -Werror `cat files.txt`
