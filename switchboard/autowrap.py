@@ -117,6 +117,9 @@ def normalize_interface(name, value):
             value['cw'] = 32
         if 'txrx' not in value:
             value['txrx'] = None
+        # a UMI response port has no srcaddr (UMI README 3.3.1)
+        if 'response' not in value:
+            value['response'] = False
         if 'uri' not in value:
             value['uri'] = f'{name}.q'
     elif type in ['axi', 'axil', 'apb']:
@@ -453,6 +456,10 @@ def autowrap(
 
                 if decl_wire and (wire is not None):
                     lines += [tab + f'`SB_UMI_WIRES({wire}, {dw}, {cw}, {aw});']
+                    # nothing drives a response's srcaddr: tie the
+                    # queue's input to zero
+                    if value['response'] and direction_is_output(direction):
+                        lines += [tab + f"assign {wire}_srcaddr = {{{aw}{{1'b0}}}};"]
 
                 if external:
                     if direction_is_input(direction):
@@ -562,13 +569,16 @@ def autowrap(
                 assert wire is not None
                 connections += [f'`SB_CONNECT({name}, {wire})']
             elif type_is_umi(type):
+                resp = '_RESP' if value['response'] else ''
                 if wire is None:
                     if value['direction'] == 'input':
-                        connections += [f'`SB_TIEOFF_UMI_INPUT({name})']
+                        connections += [f'`SB_TIEOFF_UMI{resp}_INPUT({name})']
                     elif value['direction'] == 'output':
-                        connections += [f'`SB_TIEOFF_UMI_OUTPUT({name})']
+                        connections += [f'`SB_TIEOFF_UMI{resp}_OUTPUT({name})']
                     else:
                         raise Exception(f'Unsupported UMI direction: {value["direction"]}')
+                elif value['response']:
+                    connections += [f'`SB_UMI_RESP_CONNECT({name}, {wire})']
                 else:
                     connections += [f'`SB_UMI_CONNECT({name}, {wire})']
             elif type_is_axi(type):

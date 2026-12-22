@@ -5,9 +5,10 @@
 # Copyright (c) 2024 Zero ASIC Corporation
 # This code is licensed under Apache License 2.0 (see LICENSE for details)
 
+from pathlib import Path
 from umi import sumi
 import random
-from switchboard import SbNetwork, sb_path
+from switchboard import SbNetwork
 
 
 def main():
@@ -134,7 +135,8 @@ def make_umi_gpio(net, owidth, iwidth):
 
     interfaces = {
         'udev_req': dict(type='umi', dw=dw, aw=aw, cw=cw, direction='input'),
-        'udev_resp': dict(type='umi', dw=dw, aw=aw, cw=cw, direction='output'),
+        'udev_resp': dict(type='umi', dw=dw, aw=aw, cw=cw, direction='output',
+                          response=True),
         'gpio_out': dict(type='gpio', direction='output', width=owidth),
         'gpio_in': dict(type='gpio', direction='input', width=iwidth)
     }
@@ -145,7 +147,7 @@ def make_umi_gpio(net, owidth, iwidth):
 
     block.use(sumi)
 
-    block.input(sb_path() / 'verilog' / 'common' / 'umi_gpio.v')
+    block.input(Path(sumi.__file__).parent / 'umi_gpio' / 'rtl' / 'umi_gpio.v')
 
     return block
 
