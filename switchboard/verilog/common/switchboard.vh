@@ -81,6 +81,29 @@
     .a``_data(),                                                                                   \
     .a``_ready(1'b0)
 
+// A UMI response port has no srcaddr (UMI README 3.3.1): these are the
+// response forms of SB_UMI_CONNECT and the UMI tieoffs.
+`define SB_UMI_RESP_CONNECT(a, b)                                                                  \
+    .a``_valid(b``_valid),                                                                         \
+    .a``_cmd(b``_cmd),                                                                             \
+    .a``_dstaddr(b``_dstaddr),                                                                     \
+    .a``_data(b``_data),                                                                           \
+    .a``_ready(b``_ready)
+
+`define SB_TIEOFF_UMI_RESP_INPUT(a)                                                                \
+    .a``_valid(1'b0),                                                                              \
+    .a``_cmd(),                                                                                    \
+    .a``_dstaddr(),                                                                                \
+    .a``_data(),                                                                                   \
+    .a``_ready()
+
+`define SB_TIEOFF_UMI_RESP_OUTPUT(a)                                                               \
+    .a``_valid(),                                                                                  \
+    .a``_cmd(),                                                                                    \
+    .a``_dstaddr(),                                                                                \
+    .a``_data(),                                                                                   \
+    .a``_ready(1'b0)
+
 `define SWITCHBOARD_SIM_PORT(prefix, dw, cw=32, aw=64)                                             \
     `SB_UMI_WIRES(prefix``_req, dw, cw, aw);                                                       \
     `SB_UMI_WIRES(prefix``_resp, dw, cw, aw);                                                      \
