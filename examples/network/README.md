@@ -14,7 +14,7 @@ Other arguments related to `autowrap` include:
 * `parameters`: dictionary mapping the name of the module parameter to its value
 * `clocks`: list of strings indicating inputs on the module that should be connected to the generated simulation clock
 * `resets`: list of strings indicating inputs on the module that should be connected to the generated reset signal.  Optionally, entries in the list can be a dictionary that contains additional properties such as polarity.
-* `tieoffs`: dictionary mapping the name of a module input to the value it should be wired to.  In the future, it will be possible to program tieoffs at runtime instead of having them fixed for a simulation build.  This is make it possible to build a module once and instantiate it multiple times with different tieoffs.
+* `tieoffs`: dictionary mapping the name of a module input to the value it should be wired to. Python integers generate width-sized Verilog literals (decimal by default); use a dictionary such as `dict(value=0xcafe, width=16, format='hex')` for hexadecimal, or `format='bin'`/`'oct'` for binary/octal. The default width is 1. Verilog expressions supplied as strings are passed through unchanged; `None` leaves the port unconnected.  In the future, it will be possible to program tieoffs at runtime instead of having them fixed for a simulation build.  This is make it possible to build a module once and instantiate it multiple times with different tieoffs.
 
 Once the `SbDut` objects are created, they are instantiated one or more times in the network the `SbNetwork.instantiate()`.  The `instantiate()` method returns an object with properties named after the interfaces.  This allows instances to be wired up the the `SbNetwork.connect()` method, e.g.
 
