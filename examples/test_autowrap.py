@@ -8,14 +8,14 @@ import pytest
 from switchboard.autowrap import autowrap
 
 
-def wrap(tmp_path, interfaces, resets):
+def wrap(tmp_path, interfaces, resets, tieoffs=None):
     filename = autowrap(
         instances={'dut': 'dut'},
         parameters={'dut': {}},
         interfaces={'dut': interfaces},
         clocks={'dut': ['clk']},
         resets={'dut': resets},
-        tieoffs={'dut': {}},
+        tieoffs={'dut': tieoffs or {}},
         filename=tmp_path / 'testbench.sv'
     )
 
@@ -56,3 +56,45 @@ def test_transactor_reset_tied_off_without_resets(tmp_path):
 
     line = next(line for line in text.splitlines() if 'SB_AXIL_M' in line)
     assert line.rstrip().endswith("1'b0);"), line
+
+
+@pytest.mark.parametrize('value,width,fmt,expected', [
+    (42, 8, None, "8'd42"),
+    (0xcafe, 16, 'hex', "16'hcafe"),
+    (5, 3, 'bin', "3'b101"),
+    (63, 6, 'oct', "6'o77"),
+    (-3, 8, 'dec', "-8'd3"),
+    (-3, 8, 'hex', "-8'h3"),
+    (0, 1, None, "1'd0"),
+    (1 << 63, 64, 'hex', "64'h8000000000000000"),
+])
+def test_integer_tieoff(tmp_path, value, width, fmt, expected):
+    tieoff = dict(value=value, width=width)
+    if fmt is not None:
+        tieoff['format'] = fmt
+    original = tieoff.copy()
+    text = wrap(tmp_path, {}, [], {'signal': tieoff})
+    assert f'wire [{width - 1}:0] dut_tieoff_signal;' in text
+    assert f'assign dut_tieoff_signal = {expected};' in text
+    assert '.signal(dut_tieoff_signal)' in text
+    assert tieoff == original
+
+
+def test_tieoff_existing_forms(tmp_path):
+    text = wrap(tmp_path, {}, [], {
+        'integer': 1,
+        'expression': dict(value="{4'hc, 4'h3}", width=8),
+        'disconnected': None,
+        'custom': dict(value=42, width=8, wire='custom_wire'),
+    })
+    assert "assign dut_tieoff_integer = 1'd1;" in text
+    assert "assign dut_tieoff_expression = {4'hc, 4'h3};" in text
+    assert '.disconnected()' in text
+    assert 'dut_tieoff_disconnected' not in text
+    assert "assign custom_wire = 8'd42;" in text
+    assert '.custom(custom_wire)' in text
+
+
+def test_invalid_integer_tieoff_format(tmp_path):
+    with pytest.raises(ValueError, match='Unsupported integer tieoff format'):
+        wrap(tmp_path, {}, [], {'signal': dict(value=42, width=8, format='float')})

@@ -410,7 +410,18 @@ def autowrap(
 
             lines += [tab + f'wire [{width - 1}:0] {wire};']
 
-            lines += [tab + f'assign {wire} = {value["value"]};']
+            constant = value['value']
+            if isinstance(constant, int):
+                formats = {'dec': ('d', 'd'), 'hex': ('h', 'x'),
+                    'bin': ('b', 'b'), 'oct': ('o', 'o')}
+                fmt = value.get('format', 'dec')
+                if not isinstance(fmt, str) or fmt not in formats:
+                    raise ValueError(f'Unsupported integer tieoff format: "{fmt}"')
+                radix, spec = formats[fmt]
+                sign = '-' if constant < 0 else ''
+                constant = f"{sign}{width}'{radix}{abs(constant):{spec}}"
+
+            lines += [tab + f'assign {wire} = {constant};']
 
         lines += ['']
 
