@@ -94,6 +94,16 @@ class UmiTxRx:
         self.default_max_bytes = max_bytes
         self.default_error = error
 
+    @property
+    def tx_uri(self) -> str:
+        """Current transmit queue URI, or an empty string if unused."""
+        return self.umi.tx_uri
+
+    @property
+    def rx_uri(self) -> str:
+        """Current receive queue URI, or an empty string if unused."""
+        return self.umi.rx_uri
+
     def gpio(
         self,
         iwidth: int = 32,

@@ -372,6 +372,10 @@ class PySbTx {
         }
     }
 
+    std::string get_uri() const {
+        return m_tx.get_uri();
+    }
+
     bool send(const PySbPacket& py_packet, bool blocking = true) {
         // if blocking=true (default), this function will keep trying
         // to send a packet until it is successful, at which point the
@@ -429,6 +433,10 @@ class PySbRx {
         if (uri != "") {
             m_rx.init(uri, 0, fresh, max_rate);
         }
+    }
+
+    std::string get_uri() const {
+        return m_rx.get_uri();
     }
 
     std::unique_ptr<PySbPacket> recv(bool blocking = true) {
@@ -507,6 +515,14 @@ class PyUmi {
         if (rx_uri != "") {
             m_rx.init(rx_uri, 0, fresh, max_rate);
         }
+    }
+
+    std::string get_tx_uri() const {
+        return m_tx.get_uri();
+    }
+
+    std::string get_rx_uri() const {
+        return m_rx.get_uri();
     }
 
     bool send(PyUmiPacket& py_packet, bool blocking = true) {
@@ -962,6 +978,7 @@ PYBIND11_MODULE(_switchboard, m) {
     py::class_<PySbTx>(m, "PySbTx")
         .def(py::init<std::string, bool, double>(), py::arg("uri") = "", py::arg("fresh") = false,
             py::arg("max_rate") = -1)
+        .def_property_readonly("uri", &PySbTx::get_uri, "Queue URI, or empty if uninitialized.")
         .def("init", &PySbTx::init, PySbTx_init_docstring, py::arg("uri") = "",
             py::arg("fresh") = false, py::arg("max_rate") = -1)
         .def("send", &PySbTx::send, PySbTx_send_docstring, py::arg("py_packet"),
@@ -970,6 +987,7 @@ PYBIND11_MODULE(_switchboard, m) {
     py::class_<PySbRx>(m, "PySbRx")
         .def(py::init<std::string, bool, double>(), py::arg("uri") = "", py::arg("fresh") = false,
             py::arg("max_rate") = -1)
+        .def_property_readonly("uri", &PySbRx::get_uri, "Queue URI, or empty if uninitialized.")
         .def("init", &PySbRx::init, PySbRx_init_docstring, py::arg("uri") = "",
             py::arg("fresh") = false, py::arg("max_rate") = -1)
         .def("recv", &PySbRx::recv, PySbRx_recv_docstring, py::arg("blocking") = true);
@@ -989,6 +1007,8 @@ PYBIND11_MODULE(_switchboard, m) {
     py::class_<PyUmi>(m, "PyUmi")
         .def(py::init<std::string, std::string, bool, double>(), py::arg("tx_uri") = "",
             py::arg("rx_uri") = "", py::arg("fresh") = false, py::arg("max_rate") = -1)
+        .def_property_readonly("tx_uri", &PyUmi::get_tx_uri, "TX queue URI, or empty if unused.")
+        .def_property_readonly("rx_uri", &PyUmi::get_rx_uri, "RX queue URI, or empty if unused.")
         .def("init", &PyUmi::init, PyUmi_init_docstring, py::arg("tx_uri") = "",
             py::arg("rx_uri") = "", py::arg("fresh") = false, py::arg("max_rate") = -1)
         .def("send", &PyUmi::send, PyUmi_send_docstring, py::arg("py_packet"),
