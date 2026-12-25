@@ -511,7 +511,10 @@ class SbDut(Sim):
         import atexit
         from ._switchboard import delete_queues
 
-        def cleanup_func(uris=self.get_uris()):
+        # A test runner may change directories before the exit handler runs.
+        uris = [str(Path(uri).absolute()) for uri in self.get_uris() if uri]
+
+        def cleanup_func():
             if len(uris) > 0:
                 delete_queues(uris)
 
