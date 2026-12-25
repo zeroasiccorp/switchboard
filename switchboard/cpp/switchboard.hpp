@@ -104,6 +104,10 @@ class SB_base {
         return m_active;
     }
 
+    std::string get_uri() const {
+        return (m_active && m_q && m_q->name) ? m_q->name : "";
+    }
+
     int mlock(void) {
         check_active();
         assert(m_q);
