@@ -113,13 +113,13 @@ class ProcessCollection:
                 poll = p.poll()
                 if poll is not None:
                     # process has stopped
-                    return
+                    continue
 
                 if use_sigint:
                     try:
                         p.send_signal(signal.SIGINT)
                         p.wait(stop_timeout)
-                        return
+                        continue
                     except:  # noqa: E722
                         # if there is an exception for any reason, including
                         # Ctrl-C during the wait() call, want to make sure
